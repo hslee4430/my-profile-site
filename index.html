@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이희성 | ISP 알고리즘 개발자</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        sky: {
+                            light: '#daf1f9',
+                            mid: '#b8e4f0',
+                            deep: '#87CEEB',
+                        },
+                        planet: {
+                            light: '#68d391',
+                            mid: '#48bb78',
+                            dark: '#38a169',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Fade-in animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Sky gradient background */
+        .sky-bg {
+            background: linear-gradient(180deg, #87CEEB 0%, #b8e4f0 40%, #daf1f9 100%);
+        }
+
+        /* Nav blur */
+        .nav-blur {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* 3D Planet */
+        .planet {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #9ae6b4 0%, #68d391 25%, #48bb78 50%, #38a169 75%, #276749 100%);
+            box-shadow:
+                inset -30px -30px 60px rgba(0,0,0,0.2),
+                inset 10px 10px 30px rgba(255,255,255,0.15),
+                0 20px 60px rgba(56, 161, 105, 0.3),
+                0 0 100px rgba(72, 187, 120, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .planet::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 10%;
+            width: 70%;
+            height: 25%;
+            background: rgba(154, 230, 180, 0.3);
+            border-radius: 50%;
+            filter: blur(15px);
+        }
+        .planet::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 20%;
+            width: 50%;
+            height: 15%;
+            background: rgba(39, 103, 73, 0.2);
+            border-radius: 50%;
+            filter: blur(10px);
+        }
+
+        /* Planet texture spots */
+        .planet-spot {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(56, 161, 105, 0.4);
+            filter: blur(5px);
+        }
+
+        /* Cloud SVG animation */
+        .cloud {
+            position: absolute;
+            opacity: 0.9;
+        }
+        .cloud-1 { animation: float-cloud-1 25s linear infinite; }
+        .cloud-2 { animation: float-cloud-2 35s linear infinite; }
+        .cloud-3 { animation: float-cloud-3 30s linear infinite; }
+        .cloud-4 { animation: float-cloud-4 40s linear infinite; }
+
+        @keyframes float-cloud-1 {
+            0% { transform: translateX(-200px); }
+            100% { transform: translateX(calc(100vw + 200px)); }
+        }
+        @keyframes float-cloud-2 {
+            0% { transform: translateX(calc(100vw + 150px)); }
+            100% { transform: translateX(-300px); }
+        }
+        @keyframes float-cloud-3 {
+            0% { transform: translateX(-250px); }
+            100% { transform: translateX(calc(100vw + 250px)); }
+        }
+        @keyframes float-cloud-4 {
+            0% { transform: translateX(calc(100vw + 100px)); }
+            100% { transform: translateX(-200px); }
+        }
+
+        /* Airplane orbit animation */
+        .airplane-orbit {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            animation: orbit 12s linear infinite;
+        }
+        @keyframes orbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .airplane {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%) rotate(90deg);
+        }
+
+        /* Bounce float for planet */
+        .float-bounce {
+            animation: float-bounce 4s ease-in-out infinite;
+        }
+        @keyframes float-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Bird animation */
+        .bird {
+            position: absolute;
+            animation: fly-bird 20s linear infinite;
+        }
+        .bird-2 {
+            animation: fly-bird-2 25s linear infinite;
+        }
+        @keyframes fly-bird {
+            0% { transform: translate(-50px, 0) scaleX(1); }
+            50% { transform: translate(50vw, -30px) scaleX(1); }
+            100% { transform: translate(100vw, 10px) scaleX(1); }
+        }
+        @keyframes fly-bird-2 {
+            0% { transform: translate(100vw, 0) scaleX(-1); }
+            50% { transform: translate(50vw, -20px) scaleX(-1); }
+            100% { transform: translate(-50px, 15px) scaleX(-1); }
+        }
+
+        /* Card hover lift */
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        /* Planet name text */
+        .planet-text {
+            text-shadow: 0 4px 8px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Subtle section divider */
+        .section-sky {
+            background: linear-gradient(180deg, #daf1f9 0%, #e8f4f8 50%, #f0f9ff 100%);
+        }
+        .section-sky-alt {
+            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 50%, #f0f9ff 100%);
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-700">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur bg-white/70 border-b border-sky-200/50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="#hero" class="flex flex-col leading-tight">
+                <span class="text-lg font-bold text-slate-800 font-display tracking-tight">이희성</span>
+                <span class="text-[10px] text-slate-500 tracking-wider uppercase">ISP Algorithm Eng.</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <a href="#about" class="text-slate-600 hover:text-green-600 transition-colors">소개</a>
+                <a href="#skills" class="text-slate-600 hover:text-green-600 transition-colors">기술 스택</a>
+                <a href="#projects" class="text-slate-600 hover:text-green-600 transition-colors">프로젝트</a>
+                <a href="#contact" class="text-slate-600 hover:text-green-600 transition-colors">연락처</a>
+            </div>
+            <!-- Mobile menu button -->
+            <button id="menuBtn" class="md:hidden text-slate-600 hover:text-slate-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-sky-200/50 bg-white/95">
+            <div class="flex flex-col px-6 py-4 gap-4 text-sm font-medium">
+                <a href="#about" class="text-slate-600 hover:text-green-600 transition-colors mobile-link">소개</a>
+                <a href="#skills" class="text-slate-600 hover:text-green-600 transition-colors mobile-link">기술 스택</a>
+                <a href="#projects" class="text-slate-600 hover:text-green-600 transition-colors mobile-link">프로젝트</a>
+                <a href="#contact" class="text-slate-600 hover:text-green-600 transition-colors mobile-link">연락처</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="sky-bg min-h-screen flex items-center justify-center relative overflow-hidden">
+
+        <!-- Floating Clouds -->
+        <svg class="cloud cloud-1" style="top: 12%; left: 0;" width="180" height="80" viewBox="0 0 180 80" fill="white">
+            <ellipse cx="70" cy="50" rx="60" ry="25" opacity="0.85"/>
+            <ellipse cx="110" cy="45" rx="45" ry="22" opacity="0.85"/>
+            <ellipse cx="90" cy="38" rx="50" ry="28" opacity="0.9"/>
+            <ellipse cx="50" cy="42" rx="35" ry="20" opacity="0.85"/>
+        </svg>
+        <svg class="cloud cloud-2" style="top: 25%; left: 0;" width="140" height="60" viewBox="0 0 140 60" fill="white">
+            <ellipse cx="55" cy="35" rx="45" ry="20" opacity="0.8"/>
+            <ellipse cx="85" cy="30" rx="40" ry="22" opacity="0.85"/>
+            <ellipse cx="70" cy="28" rx="35" ry="18" opacity="0.9"/>
+        </svg>
+        <svg class="cloud cloud-3" style="top: 8%; left: 0;" width="120" height="50" viewBox="0 0 120 50" fill="white">
+            <ellipse cx="50" cy="30" rx="40" ry="16" opacity="0.85"/>
+            <ellipse cx="75" cy="26" rx="35" ry="18" opacity="0.9"/>
+            <ellipse cx="40" cy="28" rx="30" ry="14" opacity="0.8"/>
+        </svg>
+        <svg class="cloud cloud-4" style="top: 35%; left: 0;" width="160" height="70" viewBox="0 0 160 70" fill="white">
+            <ellipse cx="65" cy="42" rx="50" ry="22" opacity="0.8"/>
+            <ellipse cx="100" cy="38" rx="42" ry="20" opacity="0.85"/>
+            <ellipse cx="80" cy="32" rx="45" ry="24" opacity="0.9"/>
+        </svg>
+
+        <!-- Birds -->
+        <svg class="bird" style="top: 18%; left: 0;" width="30" height="12" viewBox="0 0 30 12">
+            <path d="M0 6 Q7 0 15 6 Q23 0 30 6" stroke="#4a5568" stroke-width="1.5" fill="none"/>
+        </svg>
+        <svg class="bird bird-2" style="top: 22%; left: 0;" width="24" height="10" viewBox="0 0 24 10">
+            <path d="M0 5 Q6 0 12 5 Q18 0 24 5" stroke="#718096" stroke-width="1.5" fill="none"/>
+        </svg>
+
+        <!-- Hero content -->
+        <div class="relative z-10 flex flex-col items-center px-6">
+            <div class="fade-in flex flex-col items-center">
+                <!-- 3D Planet with name -->
+                <div class="relative float-bounce mb-8">
+                    <!-- Airplane orbit -->
+                    <div class="airplane-orbit" style="top: 50%; left: 50%; margin-top: -200px; margin-left: -200px;">
+                        <div class="airplane">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="#e53e3e">
+                                <path d="M16 2 L18 12 L28 14 L18 16 L16 26 L14 16 L4 14 L14 12 Z" opacity="0.9"/>
+                                <circle cx="16" cy="14" r="2" fill="#fff" opacity="0.6"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Planet -->
+                    <div class="planet">
+                        <div class="planet-spot" style="width:40px;height:25px;top:30%;left:55%;"></div>
+                        <div class="planet-spot" style="width:30px;height:18px;top:60%;left:30%;background:rgba(154,230,180,0.3);"></div>
+                        <div class="planet-spot" style="width:25px;height:15px;top:45%;left:70%;background:rgba(39,103,73,0.15);"></div>
+
+                        <!-- Name on planet -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <h1 class="text-5xl md:text-6xl font-900 text-white planet-text font-display">이희성</h1>
+                            <p class="text-white/80 text-sm md:text-base font-medium mt-1 planet-text tracking-wider">CREATIVE ENGINEER</p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-sm md:text-base font-medium tracking-widest uppercase mb-3 text-green-700">ISP Algorithm Developer</p>
+                <p class="text-lg md:text-xl text-slate-600 max-w-xl mx-auto leading-relaxed mb-10 text-center">
+                    영상처리 알고리즘으로 더 나은 이미지를 만듭니다
+                </p>
+                <div class="flex items-center justify-center gap-4">
+                    <a href="#about" class="px-8 py-3 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium transition-colors shadow-lg shadow-green-500/25">
+                        더 알아보기
+                    </a>
+                    <a href="#contact" class="px-8 py-3 border-2 border-slate-400 hover:border-green-500 text-slate-600 hover:text-green-600 rounded-full font-medium transition-colors">
+                        연락하기
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 px-6 section-sky">
+        <div class="max-w-4xl mx-auto">
+            <div class="fade-in">
+                <p class="text-green-600 text-sm font-medium tracking-widest uppercase mb-3">About</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-12">소개</h2>
+            </div>
+            <div class="fade-in grid md:grid-cols-3 gap-10 items-start">
+                <!-- Profile icon -->
+                <div class="flex justify-center md:justify-start">
+                    <div class="w-48 h-48 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-xl shadow-green-500/20">
+                        <span class="text-6xl font-bold text-white font-display">HS</span>
+                    </div>
+                </div>
+                <!-- Bio -->
+                <div class="md:col-span-2 space-y-5">
+                    <p class="text-lg text-slate-700 leading-relaxed">
+                        안녕하세요, 저는 벤처기업에 다니고 있는 <span class="text-slate-900 font-semibold">이희성</span>입니다.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed">
+                        ISP(Image Signal Processing) 알고리즘 개발자로서, 카메라 센서에서 얻은 RAW 데이터를
+                        고품질의 이미지로 변환하는 파이프라인을 설계하고 최적화하는 일을 하고 있습니다.
+                        C++과 Python을 주력으로 사용하며, 영상처리 알고리즘에 깊은 관심을 가지고 있습니다.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <span class="px-4 py-1.5 bg-white text-slate-600 rounded-full text-sm border border-slate-200 shadow-sm">ISP 알고리즘</span>
+                        <span class="px-4 py-1.5 bg-white text-slate-600 rounded-full text-sm border border-slate-200 shadow-sm">영상처리</span>
+                        <span class="px-4 py-1.5 bg-white text-slate-600 rounded-full text-sm border border-slate-200 shadow-sm">벤처기업</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-24 px-6 section-sky-alt">
+        <div class="max-w-4xl mx-auto">
+            <div class="fade-in">
+                <p class="text-green-600 text-sm font-medium tracking-widest uppercase mb-3">Skills</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-12">기술 스택</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- C++ -->
+                <div class="fade-in card-hover p-8 rounded-2xl bg-white border border-slate-100 shadow-md">
+                    <div class="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center mb-6">
+                        <span class="text-2xl font-bold text-blue-500">C++</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-800 mb-3">C++</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        고성능 알고리즘 구현 및 최적화. 메모리 관리와 실시간 영상처리 파이프라인 개발에 활용합니다.
+                    </p>
+                </div>
+                <!-- Python -->
+                <div class="fade-in card-hover p-8 rounded-2xl bg-white border border-slate-100 shadow-md">
+                    <div class="w-14 h-14 rounded-xl bg-green-50 flex items-center justify-center mb-6">
+                        <span class="text-2xl font-bold text-green-500">Py</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-800 mb-3">Python</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        프로토타이핑, 데이터 분석, 알고리즘 검증에 활용. NumPy, OpenCV 등 라이브러리를 사용합니다.
+                    </p>
+                </div>
+                <!-- Image Processing -->
+                <div class="fade-in card-hover p-8 rounded-2xl bg-white border border-slate-100 shadow-md">
+                    <div class="w-14 h-14 rounded-xl bg-purple-50 flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-800 mb-3">영상처리 알고리즘</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        노이즈 제거, 색 보정, 디모자이킹 등 ISP 파이프라인의 핵심 알고리즘을 설계하고 구현합니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-24 px-6 section-sky">
+        <div class="max-w-4xl mx-auto">
+            <div class="fade-in">
+                <p class="text-green-600 text-sm font-medium tracking-widest uppercase mb-3">Projects</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-12">프로젝트</h2>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Project 1 -->
+                <div class="fade-in card-hover rounded-2xl bg-white border border-slate-100 shadow-md overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-sky-100 to-blue-50 flex items-center justify-center">
+                        <svg class="w-16 h-16 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-2">ISP 파이프라인 최적화</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                            RAW 이미지 데이터를 실시간으로 처리하는 고성능 ISP 파이프라인 설계 및 최적화 프로젝트.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">C++</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">SIMD</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">영상처리</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 2 -->
+                <div class="fade-in card-hover rounded-2xl bg-white border border-slate-100 shadow-md overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center">
+                        <svg class="w-16 h-16 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-2">노이즈 제거 알고리즘</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                            저조도 환경에서의 이미지 노이즈를 효과적으로 제거하는 알고리즘 연구 및 구현.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">Python</span>
+                            <span class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">OpenCV</span>
+                            <span class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">NumPy</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 3 -->
+                <div class="fade-in card-hover rounded-2xl bg-white border border-slate-100 shadow-md overflow-hidden md:col-span-2">
+                    <div class="md:flex">
+                        <div class="h-48 md:h-auto md:w-72 bg-gradient-to-br from-purple-50 to-fuchsia-50 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-16 h-16 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-2">자동 색 보정 시스템</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                                다양한 조명 환경에서 자연스러운 색감을 재현하는 AWB(Auto White Balance) 및
+                                색 보정 알고리즘을 개발. 센서 특성에 맞춘 캘리브레이션 도구도 함께 제작.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-medium">C++</span>
+                                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-medium">Python</span>
+                                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-medium">색 과학</span>
+                                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-medium">AWB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 px-6 section-sky-alt">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="fade-in">
+                <p class="text-green-600 text-sm font-medium tracking-widest uppercase mb-3">Contact</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-6">연락처</h2>
+                <p class="text-slate-500 max-w-lg mx-auto mb-10 leading-relaxed">
+                    프로젝트 협업이나 궁금한 점이 있으시면 언제든지 연락해 주세요.
+                </p>
+            </div>
+            <div class="fade-in">
+                <a href="mailto:rurururu2@nate.com"
+                   class="inline-flex items-center gap-3 px-8 py-4 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium transition-colors text-lg shadow-lg shadow-green-500/25">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    rurururu2@nate.com
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 bg-white/50 border-t border-slate-200/50">
+        <div class="max-w-4xl mx-auto text-center text-slate-400 text-sm">
+            <p>&copy; 2026 이희성. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Scroll fade-in animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Mobile menu toggle
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on link click
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Navbar background on scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-white/95');
+                nav.classList.remove('bg-white/70');
+            } else {
+                nav.classList.remove('bg-white/95');
+                nav.classList.add('bg-white/70');
+            }
+        });
+    </script>
+</body>
+</html>
