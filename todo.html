@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>할 일 목록</title>
+  <!-- Tailwind CSS CDN: 별도 설치 없이 CDN으로 바로 사용할 수 있어요 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<!-- 배경에 은은한 그라데이션을 깔아서 밋밋하지 않게 했어요 -->
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-start justify-center pt-20 px-4">
+
+  <!-- 카드 컨테이너: rounded-2xl로 둥근 모서리, shadow-xl로 입체감을 줬어요 -->
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6">
+
+    <!-- 제목 -->
+    <h1 class="text-2xl font-bold text-gray-800 text-center mb-6">Todo List</h1>
+
+    <!-- 입력 영역: flex로 입력창과 버튼을 나란히 배치 -->
+    <div class="flex gap-2 mb-6">
+      <input
+        type="text"
+        id="todoInput"
+        placeholder="할 일을 입력하세요..."
+        class="flex-1 px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm
+               focus:outline-none focus:border-indigo-400 transition-colors"
+      />
+      <button
+        onclick="addTodo()"
+        class="px-5 py-2.5 bg-indigo-500 text-white text-sm font-semibold rounded-xl
+               hover:bg-indigo-600 active:scale-95 transition-all cursor-pointer"
+      >
+        추가
+      </button>
+    </div>
+
+    <!-- 할 일 목록이 들어갈 영역 -->
+    <ul id="todoList" class="space-y-2"></ul>
+
+    <!-- 목록이 비어있을 때 보여줄 안내 문구 -->
+    <p id="emptyMsg" class="text-center text-gray-400 text-sm py-8">
+      아직 할 일이 없어요. 위에서 추가해 보세요!
+    </p>
+  </div>
+
+  <script>
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      // 빈 목록 안내 문구를 숨깁니다
+      document.getElementById('emptyMsg').classList.add('hidden');
+
+      // li 요소를 만들고 Tailwind 클래스로 카드 스타일을 적용합니다
+      const li = document.createElement('li');
+      li.className = 'group flex items-center gap-3 p-3 bg-gray-50 rounded-xl '
+                    + 'hover:bg-indigo-50 transition-colors';
+
+      // ── 체크박스 ──
+      // accent-indigo-500: 체크 시 보라색으로 표시됩니다
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'w-5 h-5 accent-indigo-500 cursor-pointer shrink-0';
+      checkbox.addEventListener('change', function () {
+        // 체크하면 텍스트에 취소선 + 흐린 색상을 토글합니다
+        span.classList.toggle('line-through', this.checked);
+        span.classList.toggle('text-gray-400', this.checked);
+        span.classList.toggle('text-gray-700', !this.checked);
+      });
+
+      // ── 텍스트 ──
+      const span = document.createElement('span');
+      span.textContent = text;
+      span.className = 'flex-1 text-sm text-gray-700 transition-colors';
+
+      // ── 삭제 버튼 ──
+      // group-hover:opacity-100 → 부모 li에 마우스를 올리면 나타납니다
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = '✕';
+      deleteBtn.className = 'opacity-0 group-hover:opacity-100 text-gray-300 '
+                           + 'hover:text-red-500 transition-all cursor-pointer text-lg';
+      deleteBtn.addEventListener('click', function () {
+        li.remove();
+        // 목록이 비었으면 안내 문구를 다시 보여줍니다
+        if (document.getElementById('todoList').children.length === 0) {
+          document.getElementById('emptyMsg').classList.remove('hidden');
+        }
+      });
+
+      li.appendChild(checkbox);
+      li.appendChild(span);
+      li.appendChild(deleteBtn);
+      document.getElementById('todoList').appendChild(li);
+
+      input.value = '';
+      input.focus();
+    }
+
+    // Enter 키로도 추가할 수 있습니다
+    document.getElementById('todoInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') addTodo();
+    });
+  </script>
+
+</body>
+</html>
